@@ -1,0 +1,57 @@
+[
+  {
+    "id": "collection.resumes.create",
+    "label": "Create collection resumes",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection resumes does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "resumes"
+        },
+        "expect": "notExists",
+        "object": "collection \"resumes\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection resumes",
+        "command": {
+          "kind": "createCollection",
+          "collection": "resumes",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "content": {
+                  "bsonType": "string"
+                },
+                "userId": {
+                  "bsonType": "objectId"
+                }
+              },
+              "required": [
+                "_id",
+                "content",
+                "userId"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": []
+  }
+]

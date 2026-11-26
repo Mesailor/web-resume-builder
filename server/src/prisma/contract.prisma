@@ -4,5 +4,17 @@ model User {
   id       ObjectId @id @map("_id")
   email    String   @unique
   name     String?
+  resumes Resume[] 
   @@map("users")
+}
+
+model Resume {
+  id       ObjectId @id @map("_id")
+  userId   ObjectId 
+  content  String
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+  user    User     @relation(fields: [userId], references: [id])
+  @@index([userId])
+  @@map("resumes")
 }

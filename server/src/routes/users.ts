@@ -83,6 +83,8 @@ router.delete("/:userId", async (req, res) => {
     throw new NotFoundError("User not found");
   }
 
+  await db.orm.resumes.where({ userId: req.params.userId }).deleteAndCount();
+
   res.send({ message: "User deleted successfully", id: req.params.userId });
 });
 
