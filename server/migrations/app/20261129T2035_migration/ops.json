@@ -1,0 +1,218 @@
+[
+  {
+    "id": "validator.resumes.update",
+    "label": "Update validator on resumes (changed: content)",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection resumes exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "resumes"
+        },
+        "expect": "exists",
+        "object": "collection \"resumes\""
+      },
+      {
+        "description": "every document in resumes fits the new validator",
+        "source": {
+          "collection": "resumes",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "resumes",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "content": {
+                            "bsonType": [
+                              "object",
+                              "array",
+                              "string",
+                              "double",
+                              "int",
+                              "long",
+                              "bool",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "bsonType": "date"
+                          },
+                          "updatedAt": {
+                            "bsonType": "date"
+                          },
+                          "userId": {
+                            "bsonType": "objectId"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "content",
+                          "createdAt",
+                          "updatedAt",
+                          "userId"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify resumes",
+        "command": {
+          "kind": "collMod",
+          "collection": "resumes",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "content": {
+                  "bsonType": [
+                    "object",
+                    "array",
+                    "string",
+                    "double",
+                    "int",
+                    "long",
+                    "bool",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "bsonType": "date"
+                },
+                "updatedAt": {
+                  "bsonType": "date"
+                },
+                "userId": {
+                  "bsonType": "objectId"
+                }
+              },
+              "required": [
+                "_id",
+                "content",
+                "createdAt",
+                "updatedAt",
+                "userId"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on resumes",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "resumes"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "content": {
+                    "bsonType": [
+                      "object",
+                      "array",
+                      "string",
+                      "double",
+                      "int",
+                      "long",
+                      "bool",
+                      "null"
+                    ]
+                  },
+                  "createdAt": {
+                    "bsonType": "date"
+                  },
+                  "updatedAt": {
+                    "bsonType": "date"
+                  },
+                  "userId": {
+                    "bsonType": "objectId"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "content",
+                  "createdAt",
+                  "updatedAt",
+                  "userId"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]

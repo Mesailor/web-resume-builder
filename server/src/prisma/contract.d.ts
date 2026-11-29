@@ -22,7 +22,7 @@ import type {
 } from '@prisma/orm-mongo/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'79260c27e16554c6ebe4bf9dba68d2aa1572383ca5eabed857fea5af7e2fb8d2'>;
+  StorageHashBase<'9764abfe2aff07d90fed5668f30c35786dbe0efde17bdff388aa9d5caa2e2819'>;
 export type ExecutionHash =
   ExecutionHashBase<'9b80e259d051f2e4ba34196cac9a2f5ae5ad3059f8ea1c2a4ea688b649f27dd3'>;
 export type ProfileHash =
@@ -101,7 +101,18 @@ type ContractBase = Omit<
                   readonly bsonType: 'object';
                   readonly properties: {
                     readonly _id: { readonly bsonType: 'objectId' };
-                    readonly content: { readonly bsonType: 'string' };
+                    readonly content: {
+                      readonly bsonType: readonly [
+                        'object',
+                        'array',
+                        'string',
+                        'double',
+                        'int',
+                        'long',
+                        'bool',
+                        'null',
+                      ];
+                    };
                     readonly createdAt: { readonly bsonType: 'date' };
                     readonly updatedAt: { readonly bsonType: 'date' };
                     readonly userId: { readonly bsonType: 'objectId' };
@@ -167,7 +178,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly content: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/json@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
