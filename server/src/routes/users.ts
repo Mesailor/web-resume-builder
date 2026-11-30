@@ -8,7 +8,8 @@ import {
   ConflictError,
   NotFoundError,
 } from "../utils/http-error.ts";
-import { UserCreateSchema, UserUpdateSchema } from "../schemas/users.ts";
+import { UserUpdateSchema } from "../schemas/users.ts";
+import { toPublicUser } from "../utils/user.ts";
 
 const router = express.Router();
 
@@ -23,24 +24,7 @@ router.get("/:userId", async (req, res) => {
     throw new NotFoundError("User not found");
   }
 
-  res.send(user);
-});
-
-router.post("/", async (req, res) => {
-  const parsed = UserCreateSchema.safeParse(req.body);
-  if (!parsed.success) {
-    throw new BadRequestError(z.prettifyError(parsed.error));
-  }
-
-  try {
-    const newUser = await db.orm.users.create(parsed.data);
-    res.send(newUser);
-  } catch (err) {
-    if (err instanceof MongoServerError && err.code === 11000) {
-      throw new ConflictError("User already exists");
-    }
-    throw err;
-  }
+  res.send(toPublicUser(user));
 });
 
 router.patch("/:userId", async (req, res) => {
@@ -61,7 +45,7 @@ router.patch("/:userId", async (req, res) => {
     if (!updatedUser) {
       throw new NotFoundError("User not found");
     }
-    res.send(updatedUser);
+    res.send(toPublicUser(updatedUser));
   } catch (err) {
     if (err instanceof MongoServerError && err.code === 11000) {
       throw new ConflictError("User already exists");
@@ -84,6 +68,7 @@ router.delete("/:userId", async (req, res) => {
   }
 
   await db.orm.resumes.where({ userId: req.params.userId }).deleteAndCount();
+  await db.orm.sessions.where({ userId: req.params.userId }).deleteAndCount();
 
   res.send({ message: "User deleted successfully", id: req.params.userId });
 });

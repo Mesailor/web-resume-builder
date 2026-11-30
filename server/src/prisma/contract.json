@@ -8,6 +8,10 @@
       "model": "Resume",
       "namespace": "__unbound__"
     },
+    "sessions": {
+      "model": "Session",
+      "namespace": "__unbound__"
+    },
     "users": {
       "model": "User",
       "namespace": "__unbound__"
@@ -94,6 +98,93 @@
               }
             }
           },
+          "Session": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              },
+              "refreshTokenHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/date@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/objectId@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "collection": "sessions",
+              "fields": {
+                "createdAt": {
+                  "field": "createdAt"
+                },
+                "expiresAt": {
+                  "field": "expiresAt"
+                },
+                "id": {
+                  "field": "_id"
+                },
+                "refreshTokenHash": {
+                  "field": "refreshTokenHash"
+                },
+                "updatedAt": {
+                  "field": "updatedAt"
+                },
+                "userId": {
+                  "field": "userId"
+                }
+              }
+            }
+          },
           "User": {
             "fields": {
               "email": {
@@ -116,6 +207,13 @@
                   "codecId": "mongo/string@1",
                   "kind": "scalar"
                 }
+              },
+              "password": {
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -133,6 +231,21 @@
                   "model": "Resume",
                   "namespace": "__unbound__"
                 }
+              },
+              "sessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Session",
+                  "namespace": "__unbound__"
+                }
               }
             },
             "storage": {
@@ -146,6 +259,9 @@
                 },
                 "name": {
                   "field": "name"
+                },
+                "password": {
+                  "field": "password"
                 }
               }
             }
@@ -216,6 +332,69 @@
                 "validationLevel": "strict"
               }
             },
+            "sessions": {
+              "indexes": [
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "refreshTokenHash"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "refreshTokenHash_1",
+                  "unique": true
+                },
+                {
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "userId"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "userId_1"
+                }
+              ],
+              "kind": "mongo-collection",
+              "validator": {
+                "jsonSchema": {
+                  "additionalProperties": false,
+                  "bsonType": "object",
+                  "properties": {
+                    "_id": {
+                      "bsonType": "objectId"
+                    },
+                    "createdAt": {
+                      "bsonType": "date"
+                    },
+                    "expiresAt": {
+                      "bsonType": "date"
+                    },
+                    "refreshTokenHash": {
+                      "bsonType": "string"
+                    },
+                    "updatedAt": {
+                      "bsonType": "date"
+                    },
+                    "userId": {
+                      "bsonType": "objectId"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "createdAt",
+                    "expiresAt",
+                    "refreshTokenHash",
+                    "updatedAt",
+                    "userId"
+                  ]
+                },
+                "kind": "mongo-validator",
+                "validationAction": "error",
+                "validationLevel": "strict"
+              }
+            },
             "users": {
               "indexes": [
                 {
@@ -247,11 +426,15 @@
                         "null",
                         "string"
                       ]
+                    },
+                    "password": {
+                      "bsonType": "string"
                     }
                   },
                   "required": [
                     "_id",
-                    "email"
+                    "email",
+                    "password"
                   ]
                 },
                 "kind": "mongo-validator",
@@ -265,10 +448,10 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "9764abfe2aff07d90fed5668f30c35786dbe0efde17bdff388aa9d5caa2e2819"
+    "storageHash": "69ba9bf0d699fc6e8fe38263503d8fc3fcd6d2c73925491827291604ec60c7d1"
   },
   "execution": {
-    "executionHash": "9b80e259d051f2e4ba34196cac9a2f5ae5ad3059f8ea1c2a4ea688b649f27dd3",
+    "executionHash": "01d70a892492f2bc655d1168519b5b2aba4b9c0a4f39c2e3ed2fdfd1ec1aaa3b",
     "mutations": {
       "defaults": [
         {
@@ -293,6 +476,32 @@
           },
           "ref": {
             "entry": "resumes",
+            "field": "updatedAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "sessions",
+            "field": "createdAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "sessions",
             "field": "updatedAt",
             "namespace": "__unbound__"
           }

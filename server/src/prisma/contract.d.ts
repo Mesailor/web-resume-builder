@@ -22,9 +22,9 @@ import type {
 } from '@prisma/orm-mongo/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9764abfe2aff07d90fed5668f30c35786dbe0efde17bdff388aa9d5caa2e2819'>;
+  StorageHashBase<'69ba9bf0d699fc6e8fe38263503d8fc3fcd6d2c73925491827291604ec60c7d1'>;
 export type ExecutionHash =
-  ExecutionHashBase<'9b80e259d051f2e4ba34196cac9a2f5ae5ad3059f8ea1c2a4ea688b649f27dd3'>;
+  ExecutionHashBase<'01d70a892492f2bc655d1168519b5b2aba4b9c0a4f39c2e3ed2fdfd1ec1aaa3b'>;
 export type ProfileHash =
   ProfileHashBase<'251b3ce23f6c9f561892e7c1af9d2cc941a13d64ba1aa7226b90036b09568cc3'>;
 
@@ -60,18 +60,31 @@ export namespace Models {
     user: unbound_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type unbound_Session = {
+    createdAt: FieldOutputTypes['__unbound__']['Session']['createdAt'];
+    expiresAt: FieldOutputTypes['__unbound__']['Session']['expiresAt'];
+    id: FieldOutputTypes['__unbound__']['Session']['id'];
+    refreshTokenHash: FieldOutputTypes['__unbound__']['Session']['refreshTokenHash'];
+    updatedAt: FieldOutputTypes['__unbound__']['Session']['updatedAt'];
+    userId: FieldOutputTypes['__unbound__']['Session']['userId'];
+    user: unbound_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type unbound_User = {
     email: FieldOutputTypes['__unbound__']['User']['email'];
     id: FieldOutputTypes['__unbound__']['User']['id'];
     name: FieldOutputTypes['__unbound__']['User']['name'];
+    password: FieldOutputTypes['__unbound__']['User']['password'];
     resumes: unbound_Resume[];
-    readonly [RelationKeys]?: 'resumes';
+    sessions: unbound_Session[];
+    readonly [RelationKeys]?: 'resumes' | 'sessions';
   };
 }
 
 export declare const models: {
   __unbound__: {
     Resume: Models.unbound_Resume;
+    Session: Models.unbound_Session;
     User: Models.unbound_User;
   };
 };
@@ -130,6 +143,49 @@ type ContractBase = Omit<
                 readonly validationLevel: 'strict';
               };
             };
+            readonly sessions: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [
+                    { readonly direction: 1; readonly field: 'refreshTokenHash' },
+                  ];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'refreshTokenHash_1';
+                  readonly unique: true;
+                },
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'userId' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'userId_1';
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'objectId' };
+                    readonly createdAt: { readonly bsonType: 'date' };
+                    readonly expiresAt: { readonly bsonType: 'date' };
+                    readonly refreshTokenHash: { readonly bsonType: 'string' };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly userId: { readonly bsonType: 'objectId' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'createdAt',
+                    'expiresAt',
+                    'refreshTokenHash',
+                    'updatedAt',
+                    'userId',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
             readonly users: {
               readonly indexes: readonly [
                 {
@@ -148,8 +204,9 @@ type ContractBase = Omit<
                     readonly _id: { readonly bsonType: 'objectId' };
                     readonly email: { readonly bsonType: 'string' };
                     readonly name: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly password: { readonly bsonType: 'string' };
                   };
-                  readonly required: readonly ['_id', 'email'];
+                  readonly required: readonly ['_id', 'email', 'password'];
                 };
                 readonly kind: 'mongo-validator';
                 readonly validationAction: 'error';
@@ -168,6 +225,10 @@ type ContractBase = Omit<
   readonly targetFamily: 'mongo';
   readonly roots: {
     readonly resumes: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Resume' };
+    readonly sessions: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'Session';
+    };
     readonly users: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -222,6 +283,59 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Session: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+              readonly refreshTokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly collection: 'sessions';
+              readonly fields: {
+                readonly createdAt: { readonly field: 'createdAt' };
+                readonly expiresAt: { readonly field: 'expiresAt' };
+                readonly id: { readonly field: '_id' };
+                readonly refreshTokenHash: { readonly field: 'refreshTokenHash' };
+                readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly userId: { readonly field: 'userId' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly email: {
@@ -234,6 +348,10 @@ type ContractBase = Omit<
               };
               readonly name: {
                 readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly password: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
             };
@@ -249,6 +367,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Session';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
             };
             readonly storage: {
               readonly collection: 'users';
@@ -256,6 +385,7 @@ type ContractBase = Omit<
                 readonly email: { readonly field: 'email' };
                 readonly id: { readonly field: '_id' };
                 readonly name: { readonly field: 'name' };
+                readonly password: { readonly field: 'password' };
               };
             };
           };
@@ -282,6 +412,23 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'resumes';
+            readonly field: 'updatedAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'sessions';
+            readonly field: 'createdAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'sessions';
             readonly field: 'updatedAt';
             readonly namespace: '__unbound__';
           };

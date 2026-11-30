@@ -1,0 +1,6 @@
+export const SALT_ROUNDS = 10;
+export const FIFTEEN_MINS_IN_SEC = 60 * 15;
+export const ONE_WEEK_IN_SEC = 60 * 60 * 24 * 7;
+
+export const ACCESS_TOKEN_EXPIRES_IN_SEC = FIFTEEN_MINS_IN_SEC;
+export const REFRESH_TOKEN_EXPIRES_IN_SEC = ONE_WEEK_IN_SEC;

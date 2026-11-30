@@ -1,0 +1,681 @@
+[
+  {
+    "id": "collection.sessions.create",
+    "label": "Create collection sessions",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "collection sessions does not exist",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "sessions"
+        },
+        "expect": "notExists",
+        "object": "collection \"sessions\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create collection sessions",
+        "command": {
+          "kind": "createCollection",
+          "collection": "sessions",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "createdAt": {
+                  "bsonType": "date"
+                },
+                "expiresAt": {
+                  "bsonType": "date"
+                },
+                "refreshTokenHash": {
+                  "bsonType": "string"
+                },
+                "updatedAt": {
+                  "bsonType": "date"
+                },
+                "userId": {
+                  "bsonType": "objectId"
+                }
+              },
+              "required": [
+                "_id",
+                "createdAt",
+                "expiresAt",
+                "refreshTokenHash",
+                "updatedAt",
+                "userId"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "field.users.password.fill",
+    "meta": {
+      "rewrite": {
+        "kind": "fill",
+        "collection": "users",
+        "field": "password"
+      }
+    },
+    "label": "Fill field password in collection users where it is missing or null",
+    "operationClass": "widening",
+    "name": "field.users.password.fill",
+    "precheck": [],
+    "run": [
+      {
+        "collection": "users",
+        "command": {
+          "kind": "rawUpdateMany",
+          "collection": "users",
+          "filter": {
+            "$expr": {
+              "$in": [
+                {
+                  "$type": "$password"
+                },
+                [
+                  "missing",
+                  "null"
+                ]
+              ]
+            }
+          },
+          "update": [
+            {
+              "$set": {
+                "password": {
+                  "$literal": ""
+                }
+              }
+            }
+          ],
+          "bypassDocumentValidation": true
+        },
+        "meta": {
+          "target": "mongo",
+          "storageHash": "",
+          "lane": "mongo-raw"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "no document in users has password missing or null",
+        "source": {
+          "collection": "users",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "users",
+            "pipeline": [
+              {
+                "$match": {
+                  "$expr": {
+                    "$in": [
+                      {
+                        "$type": "$password"
+                      },
+                      [
+                        "missing",
+                        "null"
+                      ]
+                    ]
+                  }
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ]
+  },
+  {
+    "id": "index.sessions.create(refreshTokenHash_1)",
+    "label": "Create index refreshTokenHash_1 on sessions (refreshTokenHash:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named refreshTokenHash_1 exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "refreshTokenHash_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"refreshTokenHash_1\" in \"sessions\""
+      },
+      {
+        "description": "no index with the same keys and options exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "refreshTokenHash": 1
+              }
+            },
+            {
+              "kind": "field",
+              "field": "unique",
+              "op": "$eq",
+              "value": true
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { refreshTokenHash: 1 } in \"sessions\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index refreshTokenHash_1 on sessions",
+        "command": {
+          "kind": "createIndex",
+          "collection": "sessions",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "refreshTokenHash"
+            }
+          ],
+          "unique": true,
+          "name": "refreshTokenHash_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index refreshTokenHash_1 exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "refreshTokenHash_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "refreshTokenHash": 1
+                  }
+                },
+                {
+                  "kind": "field",
+                  "field": "unique",
+                  "op": "$eq",
+                  "value": true
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "index.sessions.create(userId_1)",
+    "label": "Create index userId_1 on sessions (userId:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named userId_1 exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "userId_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"userId_1\" in \"sessions\""
+      },
+      {
+        "description": "no index with the same keys and options exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "userId": 1
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "unique",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "exists",
+              "field": "expireAfterSeconds",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { userId: 1 } in \"sessions\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index userId_1 on sessions",
+        "command": {
+          "kind": "createIndex",
+          "collection": "sessions",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "userId"
+            }
+          ],
+          "name": "userId_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index userId_1 exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "userId_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "userId": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "unique",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "exists",
+                  "field": "expireAfterSeconds",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  },
+  {
+    "id": "validator.users.update",
+    "label": "Update validator on users (added: password)",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection users exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "users"
+        },
+        "expect": "exists",
+        "object": "collection \"users\""
+      },
+      {
+        "description": "every document in users fits the new validator",
+        "source": {
+          "collection": "users",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "users",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "email": {
+                            "bsonType": "string"
+                          },
+                          "name": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "password": {
+                            "bsonType": "string"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "email",
+                          "password"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify users",
+        "command": {
+          "kind": "collMod",
+          "collection": "users",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "email": {
+                  "bsonType": "string"
+                },
+                "name": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "password": {
+                  "bsonType": "string"
+                }
+              },
+              "required": [
+                "_id",
+                "email",
+                "password"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on users",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "users"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "email": {
+                    "bsonType": "string"
+                  },
+                  "name": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "password": {
+                    "bsonType": "string"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]
