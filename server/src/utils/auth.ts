@@ -1,3 +1,4 @@
+import { type Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { createHash, randomBytes } from "node:crypto";
@@ -38,4 +39,14 @@ export function sha256(message: string) {
 
 export function getRefreshTokenExpiresAt() {
   return new Date(Date.now() + REFRESH_TOKEN_EXPIRES_IN_SEC * 1000);
+}
+
+export function setRefreshCookie(res: Response, token: string) {
+  res.cookie("refreshToken", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/auth",
+    maxAge: REFRESH_TOKEN_EXPIRES_IN_SEC * 1000,
+  });
 }

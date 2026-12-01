@@ -1,15 +1,22 @@
 import { Router } from "express";
 import * as z from "zod";
+import { MongoServerError } from "mongodb";
 import { db } from "../prisma/db.ts";
 import { UserCreateSchema } from "../schemas/users.ts";
-import { BadRequestError, ConflictError } from "../utils/http-error.ts";
+import { LoginSchema } from "../schemas/auth.ts";
 import {
+  BadRequestError,
+  ConflictError,
+  UnauthorizedError,
+} from "../utils/http-error.ts";
+import {
+  comparePassword,
   generateAuthTokens,
   getRefreshTokenExpiresAt,
   hashPassword,
+  setRefreshCookie,
   sha256,
 } from "../utils/auth.ts";
-import { MongoServerError } from "mongodb";
 
 const router = Router();
 
@@ -33,15 +40,16 @@ router.post("/register", async (req, res) => {
       password: passwordHash,
     });
 
-    const tokens = generateAuthTokens(newUser.id);
-    const refreshTokenHash = sha256(tokens.refreshToken);
+    const { accessToken, refreshToken } = generateAuthTokens(newUser.id);
+    const refreshTokenHash = sha256(refreshToken);
     await db.orm.sessions.create({
       userId: newUser.id,
       refreshTokenHash,
       expiresAt: getRefreshTokenExpiresAt(),
     });
 
-    res.status(201).send(tokens);
+    setRefreshCookie(res, refreshToken);
+    res.status(201).send({ accessToken });
   } catch (err) {
     if (err instanceof MongoServerError && err.code === 11000) {
       throw new ConflictError("User with this email already exists");
@@ -50,9 +58,34 @@ router.post("/register", async (req, res) => {
   }
 });
 
-router.post("/login", (req, res) => {
-  res.status(501).end();
+router.post("/login", async (req, res) => {
+  const parsed = LoginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new BadRequestError(z.prettifyError(parsed.error));
+  }
+  const { email, password } = parsed.data;
+
+  const user = await db.orm.users.where({ email }).first();
+  if (!user) {
+    throw new UnauthorizedError("Invalid email or password");
+  }
+  const passCorrect = await comparePassword(password, user.password);
+  if (!passCorrect) {
+    throw new UnauthorizedError("Invalid email or password");
+  }
+
+  const { accessToken, refreshToken } = generateAuthTokens(user.id);
+  const refreshTokenHash = sha256(refreshToken);
+  await db.orm.sessions.create({
+    userId: user.id,
+    refreshTokenHash,
+    expiresAt: getRefreshTokenExpiresAt(),
+  });
+
+  setRefreshCookie(res, refreshToken);
+  res.send({ accessToken });
 });
+
 router.post("/refresh", (req, res) => {
   res.status(501).end();
 });

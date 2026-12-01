@@ -13,6 +13,12 @@ export class BadRequestError extends HttpError {
   }
 }
 
+export class UnauthorizedError extends HttpError {
+  constructor(message: string = "Unauthorized") {
+    super(401, message);
+  }
+}
+
 export class NotFoundError extends HttpError {
   constructor(message: string = "Resource not found") {
     super(404, message);

@@ -12,8 +12,8 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return res.status(err.status).json({ message: err.message });
   }
 
-  if (err.status === 400) {
-    return res.status(400).json({ message: err.message || "Bad request" });
+  if (err.expose && typeof err.status === "number") {
+    return res.status(err.status).json({ message: err.message });
   }
 
   res.status(500).json({ message: "Server error occurred" });

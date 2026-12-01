@@ -1,7 +1,9 @@
 import * as z from "zod";
 
+export const UserEmailSchema = z.string().trim().toLowerCase().pipe(z.email());
+
 export const UserCreateSchema = z.object({
-  email: z.string().trim().toLowerCase().pipe(z.email()),
+  email: UserEmailSchema,
   name: z.string().trim().min(1).max(100).nullish(),
   password: z
     .string()

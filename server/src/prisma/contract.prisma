@@ -19,6 +19,7 @@ model Session {
   updatedAt temporal.UpdatedAt
   user    User     @relation(fields: [userId], references: [id])
   @@index([userId])
+  @@index([expiresAt], expireAfterSeconds: 0)
   @@map("sessions")
 }
 
