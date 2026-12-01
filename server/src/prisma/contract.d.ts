@@ -22,7 +22,7 @@ import type {
 } from '@prisma/orm-mongo/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'69ba9bf0d699fc6e8fe38263503d8fc3fcd6d2c73925491827291604ec60c7d1'>;
+  StorageHashBase<'822e76f3cd42158a24a0ea8fa639813154a5625bb435f6ff61326dc156696de7'>;
 export type ExecutionHash =
   ExecutionHashBase<'01d70a892492f2bc655d1168519b5b2aba4b9c0a4f39c2e3ed2fdfd1ec1aaa3b'>;
 export type ProfileHash =
@@ -157,6 +157,12 @@ type ContractBase = Omit<
                   readonly keys: readonly [{ readonly direction: 1; readonly field: 'userId' }];
                   readonly kind: 'mongo-index';
                   readonly name: 'userId_1';
+                },
+                {
+                  readonly expireAfterSeconds: 0;
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'expiresAt' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'expiresAt_1';
                 },
               ];
               readonly kind: 'mongo-collection';

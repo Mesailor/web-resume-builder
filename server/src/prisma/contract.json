@@ -354,6 +354,17 @@
                   ],
                   "kind": "mongo-index",
                   "name": "userId_1"
+                },
+                {
+                  "expireAfterSeconds": 0,
+                  "keys": [
+                    {
+                      "direction": 1,
+                      "field": "expiresAt"
+                    }
+                  ],
+                  "kind": "mongo-index",
+                  "name": "expiresAt_1"
                 }
               ],
               "kind": "mongo-collection",
@@ -448,7 +459,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "69ba9bf0d699fc6e8fe38263503d8fc3fcd6d2c73925491827291604ec60c7d1"
+    "storageHash": "822e76f3cd42158a24a0ea8fa639813154a5625bb435f6ff61326dc156696de7"
   },
   "execution": {
     "executionHash": "01d70a892492f2bc655d1168519b5b2aba4b9c0a4f39c2e3ed2fdfd1ec1aaa3b",

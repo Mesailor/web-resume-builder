@@ -1,0 +1,175 @@
+[
+  {
+    "id": "index.sessions.create(expiresAt_1)",
+    "label": "Create index expiresAt_1 on sessions (expiresAt:1)",
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "no index named expiresAt_1 exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "expiresAt_1"
+        },
+        "expect": "notExists",
+        "object": "an index named \"expiresAt_1\" in \"sessions\""
+      },
+      {
+        "description": "no index with the same keys and options exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "key",
+              "op": "$eq",
+              "value": {
+                "expiresAt": 1
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "unique",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "not",
+              "expr": {
+                "kind": "field",
+                "field": "sparse",
+                "op": "$eq",
+                "value": true
+              }
+            },
+            {
+              "kind": "field",
+              "field": "expireAfterSeconds",
+              "op": "$eq",
+              "value": 0
+            },
+            {
+              "kind": "exists",
+              "field": "partialFilterExpression",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "wildcardProjection",
+              "exists": false
+            },
+            {
+              "kind": "exists",
+              "field": "collation",
+              "exists": false
+            }
+          ]
+        },
+        "expect": "notExists",
+        "object": "an index on { expiresAt: 1 } in \"sessions\""
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index expiresAt_1 on sessions",
+        "command": {
+          "kind": "createIndex",
+          "collection": "sessions",
+          "keys": [
+            {
+              "direction": 1,
+              "field": "expiresAt"
+            }
+          ],
+          "expireAfterSeconds": 0,
+          "name": "expiresAt_1"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "index expiresAt_1 exists on sessions",
+        "source": {
+          "kind": "listIndexes",
+          "collection": "sessions"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "expiresAt_1"
+            },
+            {
+              "kind": "and",
+              "exprs": [
+                {
+                  "kind": "field",
+                  "field": "key",
+                  "op": "$eq",
+                  "value": {
+                    "expiresAt": 1
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "unique",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "not",
+                  "expr": {
+                    "kind": "field",
+                    "field": "sparse",
+                    "op": "$eq",
+                    "value": true
+                  }
+                },
+                {
+                  "kind": "field",
+                  "field": "expireAfterSeconds",
+                  "op": "$eq",
+                  "value": 0
+                },
+                {
+                  "kind": "exists",
+                  "field": "partialFilterExpression",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "wildcardProjection",
+                  "exists": false
+                },
+                {
+                  "kind": "exists",
+                  "field": "collation",
+                  "exists": false
+                }
+              ]
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]
