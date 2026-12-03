@@ -10,6 +10,7 @@ import {
   UnauthorizedError,
 } from "../utils/http-error.ts";
 import {
+  clearRefreshCookie,
   comparePassword,
   generateAuthTokens,
   getRefreshTokenExpiresAt,
@@ -86,9 +87,50 @@ router.post("/login", async (req, res) => {
   res.send({ accessToken });
 });
 
-router.post("/refresh", (req, res) => {
-  res.status(501).end();
+router.post("/refresh", async (req, res) => {
+  const refreshToken: unknown = req.cookies.refreshToken;
+  if (typeof refreshToken !== "string" || !refreshToken) {
+    clearRefreshCookie(res);
+    throw new UnauthorizedError("Failed to refresh access token");
+  }
+
+  const refreshTokenHash = sha256(refreshToken);
+  const session = await db.orm.sessions.where({ refreshTokenHash }).first();
+  if (!session) {
+    clearRefreshCookie(res);
+    throw new UnauthorizedError("Failed to refresh access token");
+  }
+  if (session.expiresAt < new Date()) {
+    clearRefreshCookie(res);
+    await db.orm.sessions.where({ id: session.id }).delete();
+    throw new UnauthorizedError("Failed to refresh access token");
+  }
+
+  const user = await db.orm.users.where({ id: session.userId }).first();
+  if (!user) {
+    clearRefreshCookie(res);
+    await db.orm.sessions.where({ id: session.id }).delete();
+    throw new UnauthorizedError("Failed to refresh access token");
+  }
+
+  const { accessToken, refreshToken: newRefreshToken } = generateAuthTokens(
+    user.id,
+  );
+
+  const updated = await db.orm.sessions
+    .where({ id: session.id, refreshTokenHash })
+    .update({
+      refreshTokenHash: sha256(newRefreshToken),
+      expiresAt: getRefreshTokenExpiresAt(),
+    });
+  if (!updated) {
+    throw new UnauthorizedError("Failed to refresh access token");
+  }
+
+  setRefreshCookie(res, newRefreshToken);
+  res.send({ accessToken });
 });
+
 router.post("/logout", (req, res) => {
   res.status(501).end();
 });

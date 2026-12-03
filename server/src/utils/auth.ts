@@ -50,3 +50,12 @@ export function setRefreshCookie(res: Response, token: string) {
     maxAge: REFRESH_TOKEN_EXPIRES_IN_SEC * 1000,
   });
 }
+
+export function clearRefreshCookie(res: Response) {
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/auth",
+  });
+}
