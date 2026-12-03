@@ -2,7 +2,6 @@ import express from "express";
 import * as z from "zod";
 import { MongoServerError } from "mongodb";
 import { db } from "../prisma/db.ts";
-import { isValidObjectId } from "../utils/index.ts";
 import {
   BadRequestError,
   ConflictError,
@@ -10,16 +9,13 @@ import {
 } from "../utils/http-error.ts";
 import { UserUpdateSchema } from "../schemas/users.ts";
 import { toPublicUser } from "../utils/user.ts";
+import { getUserId } from "../middlewares/auth-middleware.ts";
 
 const router = express.Router();
 
-router.get("/:userId", async (req, res) => {
-  const isValidId = isValidObjectId(req.params.userId);
-  if (!isValidId) {
-    throw new BadRequestError("Invalid user ID");
-  }
-
-  const user = await db.orm.users.where({ id: req.params.userId }).first();
+router.get("/", async (req, res) => {
+  const userId = getUserId(req);
+  const user = await db.orm.users.where({ id: userId }).first();
   if (!user) {
     throw new NotFoundError("User not found");
   }
@@ -27,12 +23,8 @@ router.get("/:userId", async (req, res) => {
   res.send(toPublicUser(user));
 });
 
-router.patch("/:userId", async (req, res) => {
-  const isValidId = isValidObjectId(req.params.userId);
-  if (!isValidId) {
-    throw new BadRequestError("Invalid user ID");
-  }
-
+router.patch("/", async (req, res) => {
+  const userId = getUserId(req);
   const parsed = UserUpdateSchema.safeParse(req.body);
   if (!parsed.success) {
     throw new BadRequestError(z.prettifyError(parsed.error));
@@ -40,7 +32,7 @@ router.patch("/:userId", async (req, res) => {
 
   try {
     const updatedUser = await db.orm.users
-      .where({ id: req.params.userId })
+      .where({ id: userId })
       .update(parsed.data);
     if (!updatedUser) {
       throw new NotFoundError("User not found");
@@ -54,23 +46,17 @@ router.patch("/:userId", async (req, res) => {
   }
 });
 
-router.delete("/:userId", async (req, res) => {
-  const isValidId = isValidObjectId(req.params.userId);
-  if (!isValidId) {
-    throw new BadRequestError("Invalid user ID");
-  }
-
-  const deletedUser = await db.orm.users
-    .where({ id: req.params.userId })
-    .delete();
+router.delete("/", async (req, res) => {
+  const userId = getUserId(req);
+  const deletedUser = await db.orm.users.where({ id: userId }).delete();
   if (!deletedUser) {
     throw new NotFoundError("User not found");
   }
 
-  await db.orm.resumes.where({ userId: req.params.userId }).deleteAndCount();
-  await db.orm.sessions.where({ userId: req.params.userId }).deleteAndCount();
+  await db.orm.resumes.where({ userId }).deleteAndCount();
+  await db.orm.sessions.where({ userId }).deleteAndCount();
 
-  res.send({ message: "User deleted successfully", id: req.params.userId });
+  res.send({ message: "User deleted successfully", id: userId });
 });
 
 export default router;

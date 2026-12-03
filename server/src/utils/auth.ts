@@ -2,6 +2,7 @@ import { type Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { createHash, randomBytes } from "node:crypto";
+import { isValidObjectId } from "./index.ts";
 import {
   ACCESS_TOKEN_EXPIRES_IN_SEC,
   REFRESH_TOKEN_EXPIRES_IN_SEC,
@@ -21,6 +22,18 @@ export function generateAccessToken(userId: string) {
   return jwt.sign({ id: userId }, env.JWT_ACCESS_SECRET, {
     expiresIn: ACCESS_TOKEN_EXPIRES_IN_SEC,
   });
+}
+
+export function verifyAccessToken(token: string): { id: string } {
+  const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
+  if (
+    typeof decoded !== "object" ||
+    typeof decoded.id !== "string" ||
+    !isValidObjectId(decoded.id)
+  ) {
+    throw new Error("Invalid token payload");
+  }
+  return { id: decoded.id };
 }
 
 export function generateRefreshToken() {

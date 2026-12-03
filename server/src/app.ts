@@ -5,6 +5,7 @@ import resumeRouter from "./routes/resumes.ts";
 import authRouter from "./routes/auth.ts";
 import { errorHandler } from "./middlewares/error-handler.ts";
 import { NotFoundError } from "./utils/http-error.ts";
+import { authMiddleware } from "./middlewares/auth-middleware.ts";
 
 const app: Express = express();
 const port = 3000;
@@ -12,8 +13,9 @@ const port = 3000;
 app.use(express.json());
 app.use(cookieParser());
 
-app.use("/users", userRouter);
-app.use("/resumes", resumeRouter);
+app.use("/users", authMiddleware, userRouter);
+app.use("/resumes", authMiddleware, resumeRouter);
+
 app.use("/auth", authRouter);
 
 app.use((req, res) => {
