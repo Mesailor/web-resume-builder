@@ -131,8 +131,20 @@ router.post("/refresh", async (req, res) => {
   res.send({ accessToken });
 });
 
-router.post("/logout", (req, res) => {
-  res.status(501).end();
+router.post("/logout", async (req, res) => {
+  const refreshToken: unknown = req.cookies.refreshToken;
+  if (typeof refreshToken === "string" && refreshToken) {
+    try {
+      await db.orm.sessions
+        .where({ refreshTokenHash: sha256(refreshToken) })
+        .delete();
+    } catch (err) {
+      console.error("Failed to revoke session on logout:", err);
+    }
+  }
+
+  clearRefreshCookie(res);
+  res.sendStatus(204);
 });
 
 export default router;
